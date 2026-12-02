@@ -117,6 +117,6 @@ rbac:
   developerGroup: baw-developers
   adminGroup: baw-admins
 
-#pod security admission level enforced on the namespace (baseline first, then restricted)
+#pod security admission level enforced on the namespace, pods that break it are rejected
 podSecurity:
-  enforce: baseline
+  enforce: restricted
