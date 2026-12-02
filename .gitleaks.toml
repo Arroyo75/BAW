@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test RSA keys for CI - not used in any real environment"
+paths = [
+    '''backend/user-service/src/test/resources/application-test.yml'''
+]
+
+[[allowlists]]
+description = "Sealed Secrets are encrypted and safe to commit"
+paths = [
+    '''backend/k8s/sealed-secrets/.*\.yaml'''
+]

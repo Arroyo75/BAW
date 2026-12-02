@@ -1,0 +1,17 @@
+#safety net for the whole repo, project specific rules live in backend/ and frontend/
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.bak
+
+node_modules/
+dist/
+target/
+
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

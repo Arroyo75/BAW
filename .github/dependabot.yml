@@ -1,0 +1,63 @@
+#weekly dependency update PRs, grouped to limit noise
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - /backend/user-service
+      - /backend/dog-service
+      - /backend/rating-service
+      - /backend/api-gateway
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      spring:
+        patterns:
+          - "org.springframework*"
+      maven-plugins:
+        patterns:
+          - "org.owasp*"
+          - "org.cyclonedx*"
+      maven-wrapper:
+        patterns:
+          - "org.apache.maven*"
+      other:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: fix #patch release after merge
+      include: scope
+
+  - package-ecosystem: docker
+    directories:
+      - /backend/user-service
+      - /backend/dog-service
+      - /backend/rating-service
+      - /backend/api-gateway
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      base-images:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "eclipse-temurin" #java major upgrade is a deliberate change
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "maven" #build image tag carries jdk version
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    commit-message:
+      prefix: fix
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
