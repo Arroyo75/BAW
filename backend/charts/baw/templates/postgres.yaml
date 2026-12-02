@@ -32,6 +32,13 @@ spec:
             capabilities:
               drop:
                 - ALL
+          resources:
+            requests:
+              memory: {{ .Values.postgres.resources.requests.memory | quote }}
+              cpu: {{ .Values.postgres.resources.requests.cpu | quote }}
+            limits:
+              memory: {{ .Values.postgres.resources.limits.memory | quote }}
+              cpu: {{ .Values.postgres.resources.limits.cpu | quote }}
           ports:
             - containerPort: 5432
           env:
