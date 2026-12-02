@@ -8,6 +8,13 @@ paths = [
 ]
 
 [[allowlists]]
+description = "KeyConfig strips PEM headers with replace(), code not a key (false positive of private-key rule)"
+regexTarget = "match"
+regexes = [
+    '''-----BEGIN PRIVATE KEY-----", ""\)\s*\.replace\("-----END PRIVATE KEY'''
+]
+
+[[allowlists]]
 description = "Sealed Secrets are encrypted and safe to commit"
 paths = [
     '''backend/k8s/sealed-secrets/.*\.yaml'''

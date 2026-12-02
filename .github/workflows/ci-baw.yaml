@@ -9,6 +9,7 @@ on:
       - 'backend/rating-service/**'
       - 'backend/api-gateway/**'
       - '.github/workflows/ci-baw.yaml'
+      - '.gitleaks.toml'
   pull_request:
     branches: [ main ]
     paths:
@@ -17,6 +18,7 @@ on:
       - 'backend/rating-service/**'
       - 'backend/api-gateway/**'
       - '.github/workflows/ci-baw.yaml'
+      - '.gitleaks.toml'
   workflow_dispatch:
 
 #newer push to the same PR cancels the old run, main runs are never cancelled
