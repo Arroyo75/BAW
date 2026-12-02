@@ -56,10 +56,10 @@ step "metrics-server $METRICS_SERVER_VERSION"
 helm upgrade --install metrics-server metrics-server/metrics-server --version "$METRICS_SERVER_VERSION" \
   --namespace kube-system --set "args={--kubelet-insecure-tls}" --wait
 
-step "vault $VAULT_VERSION (dev mode)"
+step "vault $VAULT_VERSION (standalone, persistent)"
+#no --wait: a fresh vault is sealed and never reports ready until scripts/vault-init.sh runs
 helm upgrade --install vault hashicorp/vault --version "$VAULT_VERSION" \
-  --namespace vault --create-namespace \
-  --set server.dev.enabled=true --set injector.enabled=false --wait
+  --namespace vault --create-namespace -f cluster/vault-values.yaml
 
 step "external-secrets $ESO_VERSION"
 helm upgrade --install external-secrets external-secrets/external-secrets --version "$ESO_VERSION" \
@@ -78,4 +78,4 @@ step "argo cd application"
 kubectl apply -f k8s/argocd/baw-application.yaml
 
 echo
-echo "Done. Next: seed Vault with scripts/vault-seed.sh, then watch: kubectl get pods -n baw -w"
+echo "Done. Next: cluster/vault-init.sh (once), scripts/vault-seed.sh (once), then watch: kubectl get pods -n baw -w"
