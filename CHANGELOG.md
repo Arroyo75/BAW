@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/Arroyo75/BAW/compare/v1.5.2...v1.5.3) (2026-12-02)
+
+### Bug Fixes
+
+* **deps-dev:** bump the maven-plugins group across 4 directories with 1 update ([#2](https://github.com/Arroyo75/BAW/issues/2)) ([4b3a799](https://github.com/Arroyo75/BAW/commit/4b3a79976023c1bde6d2e8025f194b4437819678))
+
 ## [1.5.2](https://github.com/Arroyo75/BAW/compare/v1.5.1...v1.5.2) (2026-12-02)
 
 ### Bug Fixes
