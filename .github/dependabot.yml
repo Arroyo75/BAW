@@ -18,12 +18,13 @@ updates:
         patterns:
           - "org.owasp*"
           - "org.cyclonedx*"
-      maven-wrapper:
-        patterns:
-          - "org.apache.maven*"
       other:
         patterns:
           - "*"
+    ignore:
+      #wrapper is only for local builds (ci and docker use their own maven), updates rewrite mvnw.cmd line endings
+      - dependency-name: "org.apache.maven:apache-maven"
+      - dependency-name: "org.apache.maven.wrapper:maven-wrapper"
     commit-message:
       prefix: fix #patch release after merge
       include: scope
@@ -45,8 +46,8 @@ updates:
     ignore:
       - dependency-name: "eclipse-temurin" #java major upgrade is a deliberate change
         update-types: ["version-update:semver-major"]
-      - dependency-name: "maven" #build image tag carries jdk version
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      #build stage only, not in the shipped image; its tag also changes the jdk version (e.g. temurin-21 -> 26)
+      - dependency-name: "maven"
       - dependency-name: "node" #node major upgrade is a deliberate change
         update-types: ["version-update:semver-major"]
     commit-message:
