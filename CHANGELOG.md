@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/Arroyo75/BAW/compare/v1.5.1...v1.5.2) (2026-12-02)
+
+### Bug Fixes
+
+* **deps:** bump the maven-wrapper group across 4 directories with 1 update ([#3](https://github.com/Arroyo75/BAW/issues/3)) ([c156ce7](https://github.com/Arroyo75/BAW/commit/c156ce72865f70b0ca029c1b0d38e70343a93533))
+
 ## [1.5.1](https://github.com/Arroyo75/BAW/compare/v1.5.0...v1.5.1) (2026-12-02)
 
 ### Bug Fixes
