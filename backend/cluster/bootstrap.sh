@@ -74,14 +74,6 @@ step "argo cd $ARGOCD_VERSION"
 helm upgrade --install argocd argo/argo-cd --version "$ARGOCD_VERSION" \
   --namespace argocd --create-namespace --set dex.enabled=false --set notifications.enabled=false --wait
 
-step "frontend image"
-#no registry for frontend yet (stage 2)
-if docker image inspect baw-frontend:latest >/dev/null 2>&1; then
-  kind load docker-image baw-frontend:latest --name "$CLUSTER"
-else
-  echo "WARNING: baw-frontend:latest not found locally, frontend pod will not start"
-fi
-
 step "argo cd application"
 kubectl apply -f k8s/argocd/baw-application.yaml
 
