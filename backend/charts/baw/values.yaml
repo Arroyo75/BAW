@@ -116,3 +116,7 @@ rbac:
   viewerGroup: baw-viewers
   developerGroup: baw-developers
   adminGroup: baw-admins
+
+#pod security admission level enforced on the namespace (baseline first, then restricted)
+podSecurity:
+  enforce: baseline

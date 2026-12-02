@@ -14,6 +14,12 @@ spec:
       labels:
         app: frontend
     spec:
+      serviceAccountName: frontend
+      automountServiceAccountToken: false #no kubernetes api token inside the container
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault #default syscall filter of the container runtime
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
       containers:
@@ -45,6 +51,20 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
+          securityContext:
+            runAsUser: 101 #nginx user of nginx-unprivileged
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /tmp #nginx pid and temp files, the only writable path
+              name: tmp-volume
+      volumes:
+        - name: tmp-volume
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

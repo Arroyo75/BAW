@@ -14,6 +14,12 @@ spec:
       labels:
         app: user-service
     spec:
+      serviceAccountName: user-service
+      automountServiceAccountToken: false #no kubernetes api token inside the container
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault #default syscall filter of the container runtime
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
       containers:

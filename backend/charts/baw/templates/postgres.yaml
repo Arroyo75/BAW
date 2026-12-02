@@ -14,12 +14,29 @@ spec:
       labels:
         app: postgres
     spec:
+      serviceAccountName: postgres
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70 #postgres user of the alpine image, entrypoint skips its root-only steps
+        runAsGroup: 70
+        fsGroup: 70 #volume group-writable for the postgres user
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: postgres
           image: {{ .Values.postgres.image }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           ports:
             - containerPort: 5432
           env:
+            - name: PGDATA #subdirectory owned by uid 70, the volume root belongs to root
+              value: /var/lib/postgresql/data/pgdata
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
@@ -55,6 +72,10 @@ spec:
               mountPath: /var/lib/postgresql/data
             - name: init-scripts
               mountPath: /docker-entrypoint-initdb.d
+            - name: run #unix socket directory
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
           livenessProbe:
             exec:
               command:
@@ -79,6 +100,10 @@ spec:
         - name: init-scripts
           configMap:
             name: postgres-init-scripts
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
   volumeClaimTemplates:
     - metadata:
         name: postgres-data
