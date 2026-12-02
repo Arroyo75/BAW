@@ -1,0 +1,72 @@
+#kubectl access to the baw namespace for people, app changes themselves go through git and argo cd
+#cluster-admin stays only with the break-glass kubeconfig of the cluster creator
+
+#viewers: read-only, secrets excluded (built-in view role)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: baw-viewers
+  namespace: {{ .Values.namespace }}
+subjects:
+  - kind: Group
+    name: {{ .Values.rbac.viewerGroup }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: view
+  apiGroup: rbac.authorization.k8s.io
+---
+#developers: everything viewers have plus port-forward for debugging
+#no secrets, no exec (env of a pod holds db passwords), no writes since argo cd would revert them anyway
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: baw-port-forward
+  namespace: {{ .Values.namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: baw-developers-view
+  namespace: {{ .Values.namespace }}
+subjects:
+  - kind: Group
+    name: {{ .Values.rbac.developerGroup }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: view
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: baw-developers-port-forward
+  namespace: {{ .Values.namespace }}
+subjects:
+  - kind: Group
+    name: {{ .Values.rbac.developerGroup }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: baw-port-forward
+  apiGroup: rbac.authorization.k8s.io
+---
+#admins: full control of the baw namespace including secrets, nothing outside it
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: baw-admins
+  namespace: {{ .Values.namespace }}
+subjects:
+  - kind: Group
+    name: {{ .Values.rbac.adminGroup }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: admin
+  apiGroup: rbac.authorization.k8s.io

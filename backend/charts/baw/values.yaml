@@ -108,3 +108,11 @@ hpa:
   minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 70
+
+revisionHistoryLimit: 3
+
+#groups from client certificates (O field) mapped to roles in the baw namespace
+rbac:
+  viewerGroup: baw-viewers
+  developerGroup: baw-developers
+  adminGroup: baw-admins

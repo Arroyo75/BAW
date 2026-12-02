@@ -15,3 +15,7 @@ target/
 *.log
 .DS_Store
 Thumbs.db
+
+#client certificates and kubeconfigs from backend/cluster/rbac-user.sh
+kubeconfigs/
+*.kubeconfig

@@ -5,6 +5,7 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   replicas: {{ .Values.frontend.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }} #old replicasets kept for kubectl rollback, git is the real rollback
   selector:
     matchLabels:
       app: frontend
