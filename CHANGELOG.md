@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/Arroyo75/BAW/compare/v1.5.0...v1.5.1) (2026-12-02)
+
+### Bug Fixes
+
+* **deps-dev:** bump the lint group across 1 directory with 4 updates ([#4](https://github.com/Arroyo75/BAW/issues/4)) ([fe0ebe2](https://github.com/Arroyo75/BAW/commit/fe0ebe2a273d985a5a450056b0ce8818582c745b))
+
 # [1.5.0](https://github.com/Arroyo75/BAW/compare/v1.4.0...v1.5.0) (2026-12-02)
 
 ### Features
