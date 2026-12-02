@@ -71,5 +71,21 @@ vexec vault write "auth/kubernetes/role/$ROLE" \
   policies=baw-policy \
   ttl=1h
 
+echo "Policy and role for argo cd (github oauth secret for dex)..."
+vexec vault policy write argocd-policy - <<'EOF'
+path "secret/data/argocd/*" {
+  capabilities = ["read"]
+}
+path "secret/metadata/argocd/*" {
+  capabilities = ["read", "list"]
+}
+EOF
+vexec vault write auth/kubernetes/role/argocd-eso \
+  bound_service_account_names="$SA" \
+  bound_service_account_namespaces=argocd \
+  audience=vault \
+  policies=argocd-policy \
+  ttl=1h
+
 echo
 echo "Done. Next: scripts/vault-seed.sh to write the secret values (once, they persist now)."

@@ -24,7 +24,14 @@ spec:
             name: baw-tls-secret
       allowedRoutes:
         namespaces:
-          from: Same
+          from: Selector #app routes and the argocd ui route, no other namespace can attach
+          selector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - {{ .Values.namespace }}
+                  - argocd
 ---
 #http only redirects to https
 apiVersion: gateway.networking.k8s.io/v1

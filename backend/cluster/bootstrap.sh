@@ -72,7 +72,11 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --v
 
 step "argo cd $ARGOCD_VERSION"
 helm upgrade --install argocd argo/argo-cd --version "$ARGOCD_VERSION" \
-  --namespace argocd --create-namespace --set dex.enabled=false --set notifications.enabled=false --wait
+  --namespace argocd --create-namespace -f cluster/argocd-values.yaml --wait
+
+step "argo cd route and github oauth secret"
+#secret syncs once vault is initialized and seeded
+kubectl apply -f cluster/argocd/
 
 step "argo cd application"
 kubectl apply -f k8s/argocd/baw-application.yaml

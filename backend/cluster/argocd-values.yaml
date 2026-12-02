@@ -1,0 +1,28 @@
+#argo cd behind the cluster gateway at https://baw.local/argocd, github login through dex
+configs:
+  cm:
+    url: https://baw.local/argocd
+    admin.enabled: false #no shared admin password, break-glass is kubectl access to the cluster
+    dex.config: |
+      connectors:
+        - type: github
+          id: github
+          name: GitHub
+          config:
+            clientID: Ov23lioqZG6IfxBdlahr #public identifier of the github oauth app, not a secret
+            clientSecret: $argocd-github-oauth:clientSecret #read from secret synced from vault by eso
+  params:
+    server.insecure: true #tls ends at the gateway, traffic inside the cluster is plain http
+    server.rootpath: /argocd
+    server.basehref: /argocd
+  rbac:
+    policy.default: "" #any other github user can log in but gets no permissions
+    scopes: "[groups, preferred_username]" #match github login, no emails in this public repo
+    policy.csv: |
+      g, Arroyo75, role:admin
+
+dex:
+  enabled: true
+
+notifications:
+  enabled: false
