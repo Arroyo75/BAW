@@ -308,7 +308,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          OUTPUT=$(npx semantic-release 2>&1)
+          #print output also on failure, otherwise bash -e hides the real error
+          OUTPUT=$(npx semantic-release 2>&1) || { echo "$OUTPUT"; exit 1; }
           echo "$OUTPUT"
           VERSION=$(echo "$OUTPUT" | grep -oP 'Published release \K[0-9]+\.[0-9]+\.[0-9]+' | tail -1)
           if [ -n "$VERSION" ]; then
