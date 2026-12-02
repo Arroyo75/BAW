@@ -1,0 +1,37 @@
+name: Cleanup ghcr images
+
+#old sha-* images pile up after every push, release tags are kept for rollback
+on:
+  schedule:
+    - cron: '0 3 * * 1' #mondays 03:00 utc
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Only list what would be deleted'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Delete old image versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Cleanup
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          owner: arroyo75
+          packages: baw-user-service,baw-dog-service,baw-rating-service,baw-api-gateway,baw-frontend
+          exclude-tags: 'v*,latest' #release versions and latest are never deleted
+          keep-n-tagged: 5 #newest 5 of the remaining sha-* images stay
+          delete-untagged: true #leftovers after tags moved
+          delete-ghost-images: true
+          delete-partial-images: true
+          validate: true #check remaining images are intact after cleanup
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}

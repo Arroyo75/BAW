@@ -444,22 +444,22 @@ jobs:
             echo "tag=sha-$(echo '${{ github.sha }}' | cut -c1-7)" >> $GITHUB_OUTPUT
           fi
 
-      - name: Update image tags in values.yaml
+      #fresh main on every attempt, no stash/rebase so stray working tree changes (e.g. line endings) cannot block it
+      - name: Update image tags and push
         run: |
           TAG="${{ steps.tag.outputs.tag }}"
-          echo "TAG=$TAG"
-          for key in userService dogService ratingService apiGateway frontend; do
-            sed -i "/^$key:/,/tag:/ s|tag:.*|tag: $TAG|" backend/charts/baw/values.yaml
-          done
-          cat backend/charts/baw/values.yaml
-
-      - name: Commit and push
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git stash || true
-          git pull --rebase origin main
-          git stash pop || true
-          git add backend/charts/baw/values.yaml
-          git diff --staged --quiet || git commit -m "ci: update all services to ${{ steps.tag.outputs.tag }}"
-          git push
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -f -B main origin/main
+            for key in userService dogService ratingService apiGateway frontend; do
+              sed -i "/^$key:/,/tag:/ s|tag:.*|tag: $TAG|" backend/charts/baw/values.yaml
+            done
+            git add backend/charts/baw/values.yaml
+            if git diff --staged --quiet; then echo "tags already $TAG"; exit 0; fi
+            git commit -m "ci: update all services to $TAG"
+            if git push origin main; then exit 0; fi
+            echo "push rejected, retrying ($attempt)"; sleep 5
+          done
+          exit 1
