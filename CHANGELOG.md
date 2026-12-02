@@ -1,3 +1,9 @@
+# [1.5.0](https://github.com/Arroyo75/BAW/compare/v1.4.0...v1.5.0) (2026-12-02)
+
+### Features
+
+* add frontend from existing private repo ([0298018](https://github.com/Arroyo75/BAW/commit/0298018208dfac92192618b5d71540cef52f4a80))
+
 # [1.4.0](https://github.com/Arroyo75/BAW-backend/compare/v1.3.2...v1.4.0) (2026-12-01)
 
 
