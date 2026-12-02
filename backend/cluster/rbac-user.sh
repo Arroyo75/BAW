@@ -16,7 +16,8 @@ esac
 OUT=kubeconfigs #ignored by git, holds private keys
 mkdir -p "$OUT"
 umask 077
-TMP=$(mktemp -d)
+#relative temp dir: git bash would otherwise have to translate /tmp paths for windows binaries
+TMP=$(mktemp -d "$OUT/tmp.XXXXXX")
 trap 'rm -rf "$TMP"; kubectl delete csr "$NAME" --ignore-not-found >/dev/null' EXIT
 
 #private key never leaves this machine, only the signing request goes to the cluster
