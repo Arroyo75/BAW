@@ -136,6 +136,12 @@ helm upgrade --install trivy-operator aqua/trivy-operator --version "$TRIVY_OPER
   --namespace trivy-system --create-namespace -f cluster/trivy-operator-values.yaml --wait
 
 step "falco $FALCO_VERSION"
+#falcosidekick ui login, random password generated once, never stored in git
+kubectl create namespace falco --dry-run=client -o yaml | kubectl apply -f -
+if ! kubectl get secret falcosidekick-ui-auth -n falco >/dev/null 2>&1; then
+  kubectl create secret generic falcosidekick-ui-auth -n falco \
+    --from-literal=FALCOSIDEKICK_UI_USER="admin:$(head -c 18 /dev/urandom | base64 | tr -d '/+=')"
+fi
 #runtime detection with the modern ebpf probe (needs btf, works on the wsl2 kernel)
 helm upgrade --install falco falcosecurity/falco --version "$FALCO_VERSION" \
   --namespace falco --create-namespace -f cluster/falco-values.yaml --wait --timeout 10m

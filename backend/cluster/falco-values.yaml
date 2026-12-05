@@ -3,3 +3,31 @@ driver:
   kind: modern_ebpf #co-re probe, no kernel module or headers needed
 
 tty: true #alerts show up in kubectl logs immediately
+
+#falco sends json alerts over http to sidekick, sidekick feeds the web ui (subchart 0.14.1 pinned by falco chart)
+falcosidekick:
+  enabled: true
+  replicaCount: 1
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
+  webui:
+    enabled: true
+    replicaCount: 1
+    user: "" #no admin:admin default, login comes from the secret created by bootstrap.sh
+    existingSecret: falcosidekick-ui-auth
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      capabilities:
+        drop: ["ALL"]
+      seccompProfile:
+        type: RuntimeDefault
+    redis:
+      storageEnabled: false #event history for the demo only, lost on restart
