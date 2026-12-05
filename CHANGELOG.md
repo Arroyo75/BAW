@@ -1,3 +1,9 @@
+## [1.7.1](https://github.com/Arroyo75/BAW/compare/v1.7.0...v1.7.1) (2026-12-05)
+
+### Bug Fixes
+
+* frontend base image from the maintained nginx/nginx-unprivileged namespace, limit config sarif ([c9eeb91](https://github.com/Arroyo75/BAW/commit/c9eeb91332c67e5ebd03acfe42c49a17fe50d5c9))
+
 # [1.7.0](https://github.com/Arroyo75/BAW/compare/v1.6.0...v1.7.0) (2026-12-05)
 
 ### Bug Fixes
