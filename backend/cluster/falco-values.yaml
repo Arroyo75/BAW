@@ -1,0 +1,5 @@
+#falco: runtime threat detection from kernel syscalls
+driver:
+  kind: modern_ebpf #co-re probe, no kernel module or headers needed
+
+tty: true #alerts show up in kubectl logs immediately

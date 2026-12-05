@@ -14,6 +14,8 @@ ESO_VERSION=2.15.0
 ARGOCD_VERSION=10.20.2
 PROMETHEUS_STACK_VERSION=94.4.0
 KYVERNO_VERSION=3.10.0
+TRIVY_OPERATOR_VERSION=0.38.1
+FALCO_VERSION=9.2.2
 
 step() { echo; echo "=== $1 ==="; }
 
@@ -21,9 +23,46 @@ step "kind cluster"
 if kind get clusters | grep -qx "$CLUSTER"; then
   echo "cluster $CLUSTER already exists, skipping"
 else
-  kind create cluster --config cluster/kind-config.yaml
+  #etcd encryption key, generated once, git-ignored
+  if [ ! -f cluster/node/encryption-config.yaml ]; then
+    umask 077
+    cat > cluster/node/encryption-config.yaml <<EOC
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: ["secrets"]
+    providers:
+      - secretbox:
+          keys:
+            - name: key1
+              secret: $(head -c 32 /dev/urandom | base64)
+      - identity: {}
+EOC
+    umask 022
+  fi
+  #kind needs an absolute host path for the node mount
+  NODE_DIR="$(cd cluster/node && (pwd -W 2>/dev/null || pwd))"
+  sed "s|__NODE_DIR__|$NODE_DIR|" cluster/kind-config.yaml > cluster/node/kind-config.rendered.yaml
+  kind create cluster --config cluster/node/kind-config.rendered.yaml
 fi
 kubectl config use-context "kind-$CLUSTER"
+
+step "node file hardening (cis 1.1.12, 4.1.1, 4.1.9)"
+#kind images ship kubelet files as 644 and etcd data owned by root
+for node in $(kind get nodes --name "$CLUSTER"); do
+  MSYS_NO_PATHCONV=1 docker exec "$node" sh -c \
+    'chmod 600 /var/lib/kubelet/config.yaml /etc/systemd/system/kubelet.service.d/*.conf "$(readlink -f /etc/systemd/system/kubelet.service)"'
+done
+MSYS_NO_PATHCONV=1 docker exec "$CLUSTER-control-plane" sh -c \
+  'id etcd >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin etcd; chown -R etcd:etcd /var/lib/etcd'
+
+step "kubelet serving certificates"
+#serverTLSBootstrap: each kubelet asks for a cert signed by the cluster ca
+for i in $(seq 1 30); do
+  [ "$(kubectl get csr --field-selector spec.signerName=kubernetes.io/kubelet-serving -o name | wc -l)" -ge 3 ] && break
+  sleep 2
+done
+kubectl get csr --field-selector spec.signerName=kubernetes.io/kubelet-serving -o name | xargs -r kubectl certificate approve
 
 step "helm repos"
 helm repo add cilium https://helm.cilium.io/ >/dev/null 2>&1 || true
@@ -34,7 +73,9 @@ helm repo add external-secrets https://charts.external-secrets.io >/dev/null 2>&
 helm repo add argo https://argoproj.github.io/argo-helm >/dev/null 2>&1 || true
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
 helm repo add kyverno https://kyverno.github.io/kyverno/ >/dev/null 2>&1 || true
-helm repo update cilium jetstack metrics-server hashicorp external-secrets argo prometheus-community kyverno
+helm repo add aqua https://aquasecurity.github.io/helm-charts/ >/dev/null 2>&1 || true
+helm repo add falcosecurity https://falcosecurity.github.io/charts >/dev/null 2>&1 || true
+helm repo update cilium jetstack metrics-server hashicorp external-secrets argo prometheus-community kyverno aqua falcosecurity
 
 step "gateway api crds $GATEWAY_API_VERSION"
 #required by cilium before install
@@ -54,9 +95,9 @@ helm upgrade --install cert-manager jetstack/cert-manager --version "$CERT_MANAG
 kubectl apply -f k8s/cert-manager/cluster-issuer.yaml
 
 step "metrics-server $METRICS_SERVER_VERSION"
-#kind kubelet uses self-signed cert
+#kubelet certs are signed by the cluster ca, so no --kubelet-insecure-tls
 helm upgrade --install metrics-server metrics-server/metrics-server --version "$METRICS_SERVER_VERSION" \
-  --namespace kube-system --set "args={--kubelet-insecure-tls}" --wait
+  --namespace kube-system --wait
 
 step "vault $VAULT_VERSION (standalone, persistent)"
 #no --wait: a fresh vault is sealed and never reports ready until scripts/vault-init.sh runs
@@ -79,7 +120,7 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --v
 
 step "argo cd $ARGOCD_VERSION"
 helm upgrade --install argocd argo/argo-cd --version "$ARGOCD_VERSION" \
-  --namespace argocd --create-namespace -f cluster/argocd-values.yaml --wait
+  --namespace argocd --create-namespace -f cluster/argocd-values.yaml --wait --timeout 10m
 
 step "argo cd route and github oauth secret"
 #secret syncs once vault is initialized and seeded
@@ -87,6 +128,17 @@ kubectl apply -f cluster/argocd/
 
 step "argo cd application"
 kubectl apply -f k8s/argocd/baw-application.yaml
+
+step "trivy operator $TRIVY_OPERATOR_VERSION"
+#last, so the first scan burst does not overlap heavy installs
+#scans running workloads: vulnerabilities, misconfigurations, exposed secrets, rbac
+helm upgrade --install trivy-operator aqua/trivy-operator --version "$TRIVY_OPERATOR_VERSION" \
+  --namespace trivy-system --create-namespace -f cluster/trivy-operator-values.yaml --wait
+
+step "falco $FALCO_VERSION"
+#runtime detection with the modern ebpf probe (needs btf, works on the wsl2 kernel)
+helm upgrade --install falco falcosecurity/falco --version "$FALCO_VERSION" \
+  --namespace falco --create-namespace -f cluster/falco-values.yaml --wait --timeout 10m
 
 echo
 echo "Done. Next: cluster/vault-init.sh (once), scripts/vault-seed.sh (once), then watch: kubectl get pods -n baw -w"

@@ -1,0 +1,25 @@
+#trivy operator: continuous scan of what runs in the cluster
+operator:
+  scanJobsConcurrentLimit: 2 #keeps a laptop cluster responsive
+  builtInTrivyServer: true #client-server mode: one shared db, no cache lock errors in multi-container scans
+  scanJobTimeout: 20m #java images (jar analysis, java db download) exceed the 5m default
+
+trivy:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256M
+    limits:
+      cpu: 500m
+      memory: 1Gi #500M default gets oomkilled on large images (cilium, java)
+
+nodeCollector:
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane #cis node data from the control plane too
+      operator: Exists
+      effect: NoSchedule
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: monitoring #picked up by kube-prometheus-stack

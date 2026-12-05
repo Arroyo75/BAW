@@ -1,12 +1,62 @@
-#local cluster: cilium cni, no kube-proxy
+#local cluster: cilium cni, no kube-proxy, cis hardened control plane and kubelets
+#template: bootstrap.sh replaces __NODE_DIR__ with the absolute path of cluster/node
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: baw
 networking:
   disableDefaultCNI: true #cilium installed by bootstrap
   kubeProxyMode: none #replaced by cilium
+kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        audit-policy-file: /etc/kubernetes/baw/audit-policy.yaml
+        audit-log-path: /var/log/kubernetes/kube-apiserver-audit.log
+        audit-log-maxage: "30"
+        audit-log-maxbackup: "10"
+        audit-log-maxsize: "100"
+        audit-log-mode: batch #buffered writes, a slow disk does not block requests
+        encryption-provider-config: /etc/kubernetes/baw/encryption-config.yaml #secrets encrypted in etcd
+        kubelet-certificate-authority: /etc/kubernetes/pki/ca.crt #verify kubelet serving certs
+        profiling: "false"
+        service-account-extend-token-expiration: "false"
+      extraVolumes:
+        - name: baw-config
+          hostPath: /etc/kubernetes/baw
+          mountPath: /etc/kubernetes/baw
+          readOnly: true
+          pathType: Directory
+        - name: audit-logs
+          hostPath: /var/log/kubernetes
+          mountPath: /var/log/kubernetes
+          readOnly: false
+          pathType: DirectoryOrCreate
+    controllerManager:
+      extraArgs:
+        profiling: "false"
+        terminated-pod-gc-threshold: "100"
+    scheduler:
+      extraArgs:
+        profiling: "false"
+  - |
+    kind: KubeletConfiguration
+    serverTLSBootstrap: true #serving cert signed by cluster ca, csr approved in bootstrap.sh
+    seccompDefault: true #RuntimeDefault for pods without a profile
+    podPidsLimit: 4096
+    tlsCipherSuites:
+      - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+      - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+      - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+      - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+      - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+      - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
 nodes:
   - role: control-plane
+    extraMounts:
+      - hostPath: "__NODE_DIR__" #audit policy and encryption config
+        containerPath: /etc/kubernetes/baw
+        readOnly: true
   - role: worker
     labels:
       gateway: "true" #cilium envoy listens on this node

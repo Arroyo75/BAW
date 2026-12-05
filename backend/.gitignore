@@ -128,6 +128,10 @@ k8s/deployments/postgres-init-configmap.yaml
 
 charts/baw/old.yaml
 
+#etcd encryption key and rendered kind config from cluster/bootstrap.sh
+cluster/node/encryption-config.yaml
+cluster/node/kind-config.rendered.yaml
+
 argocd-pass-decoded.txt
 argocd-pass.txt
 
