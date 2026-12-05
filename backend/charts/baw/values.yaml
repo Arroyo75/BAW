@@ -25,7 +25,7 @@ redis:
 
 userService:
   image: ghcr.io/arroyo75/baw-user-service
-  tag: sha-35800af
+  tag: sha-c9eeb91
   port: 8081
   replicas: 1
   resources:
@@ -38,7 +38,7 @@ userService:
 
 dogService:
   image: ghcr.io/arroyo75/baw-dog-service
-  tag: sha-35800af
+  tag: sha-c9eeb91
   port: 8082
   replicas: 1
   resources:
@@ -51,7 +51,7 @@ dogService:
 
 ratingService:
   image: ghcr.io/arroyo75/baw-rating-service
-  tag: sha-35800af
+  tag: sha-c9eeb91
   port: 8083
   replicas: 1
   resources:
@@ -64,7 +64,7 @@ ratingService:
 
 apiGateway:
   image: ghcr.io/arroyo75/baw-api-gateway
-  tag: sha-35800af
+  tag: sha-c9eeb91
   port: 8080
   replicas: 1
   resources:
@@ -77,7 +77,7 @@ apiGateway:
 
 frontend:
   image: ghcr.io/arroyo75/baw-frontend
-  tag: sha-35800af
+  tag: sha-c9eeb91
   port: 8080 #nginx-unprivileged
   replicas: 1
   resources:
