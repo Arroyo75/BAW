@@ -1,0 +1,33 @@
+#!/bin/bash
+#blocks a commit when staged changes contain a secret, before anything reaches the public repo
+#enable once per clone: git config core.hooksPath .githooks
+#emergency bypass (then the ci scan still runs): git commit --no-verify
+set -uo pipefail
+
+VERSION=v8.30.1 #same as ci
+ROOT=$(git rev-parse --show-toplevel)
+ARGS=(git --pre-commit --staged --redact --verbose --exit-code 1)
+
+if command -v gitleaks >/dev/null 2>&1; then
+  (cd "$ROOT" && gitleaks "${ARGS[@]}" .)
+  STATUS=$?
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  MOUNT="$ROOT"
+  command -v cygpath >/dev/null 2>&1 && MOUNT=$(cygpath -w "$ROOT") #git bash on windows
+  #safe.directory: repo is owned by another user inside the container
+  MSYS_NO_PATHCONV=1 docker run --rm -v "$MOUNT:/repo" -w /repo \
+    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+    "ghcr.io/gitleaks/gitleaks:$VERSION" "${ARGS[@]}" /repo
+  STATUS=$?
+else
+  echo "pre-commit: gitleaks not found and docker not running, cannot scan for secrets."
+  echo "Install gitleaks or start Docker Desktop. Bypass only if you are sure: git commit --no-verify"
+  exit 1
+fi
+
+if [ "$STATUS" -ne 0 ]; then
+  echo
+  echo "pre-commit: possible secret in staged changes, commit blocked."
+  echo "Remove it from the staged files (and rotate it if it was ever pushed). False positive: allowlist in .gitleaks.toml"
+fi
+exit "$STATUS"

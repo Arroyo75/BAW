@@ -20,8 +20,6 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault #default syscall filter of the container runtime
-      imagePullSecrets:
-        - name: {{ .Values.imagePullSecret }}
       containers:
         - name: user-service
           image: {{ .Values.userService.image }}:{{ .Values.userService.tag }}

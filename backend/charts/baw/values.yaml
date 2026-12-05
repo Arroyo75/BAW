@@ -110,8 +110,6 @@ securityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
 
-imagePullSecret: ghcr-secret
-
 vault:
   server: http://vault.vault.svc.cluster.local:8200
   role: baw-eso #vault kubernetes auth role, read-only access to secret/baw/*
