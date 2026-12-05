@@ -28,10 +28,11 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           owner: arroyo75
           packages: baw-user-service,baw-dog-service,baw-rating-service,baw-api-gateway,baw-frontend
-          exclude-tags: 'v*,latest' #release versions and latest are never deleted
+          exclude-tags: 'v*,latest,sha256-*' #release versions, latest and cosign signature tags are never deleted
           keep-n-tagged: 5 #newest 5 of the remaining sha-* images stay
           delete-untagged: true #leftovers after tags moved
           delete-ghost-images: true
           delete-partial-images: true
+          delete-orphaned-images: true #signatures left after their image was deleted
           validate: true #check remaining images are intact after cleanup
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}

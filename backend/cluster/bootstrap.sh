@@ -13,6 +13,7 @@ VAULT_VERSION=0.35.0
 ESO_VERSION=2.15.0
 ARGOCD_VERSION=10.20.2
 PROMETHEUS_STACK_VERSION=94.4.0
+KYVERNO_VERSION=3.10.0
 
 step() { echo; echo "=== $1 ==="; }
 
@@ -32,7 +33,8 @@ helm repo add hashicorp https://helm.releases.hashicorp.com >/dev/null 2>&1 || t
 helm repo add external-secrets https://charts.external-secrets.io >/dev/null 2>&1 || true
 helm repo add argo https://argoproj.github.io/argo-helm >/dev/null 2>&1 || true
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
-helm repo update cilium jetstack metrics-server hashicorp external-secrets argo prometheus-community
+helm repo add kyverno https://kyverno.github.io/kyverno/ >/dev/null 2>&1 || true
+helm repo update cilium jetstack metrics-server hashicorp external-secrets argo prometheus-community kyverno
 
 step "gateway api crds $GATEWAY_API_VERSION"
 #required by cilium before install
@@ -64,6 +66,11 @@ helm upgrade --install vault hashicorp/vault --version "$VAULT_VERSION" \
 step "external-secrets $ESO_VERSION"
 helm upgrade --install external-secrets external-secrets/external-secrets --version "$ESO_VERSION" \
   --namespace external-secrets --create-namespace --wait
+
+step "kyverno $KYVERNO_VERSION"
+#admission policies in the chart (image signatures, trusted registries) need kyverno crds first
+helm upgrade --install kyverno kyverno/kyverno --version "$KYVERNO_VERSION" \
+  --namespace kyverno --create-namespace --wait
 
 step "kube-prometheus-stack $PROMETHEUS_STACK_VERSION"
 #release name must stay "monitoring", ServiceMonitor selects on it

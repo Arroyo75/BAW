@@ -132,3 +132,9 @@ rbac:
 #pod security admission level enforced on the namespace, pods that break it are rejected
 podSecurity:
   enforce: restricted
+
+#admission policies (kyverno): Audit only reports, Deny blocks
+kyverno:
+  enabled: true
+  action: Audit
+  signerIdentity: https://github.com/Arroyo75/BAW/.github/workflows/ci-baw.yaml@refs/heads/main

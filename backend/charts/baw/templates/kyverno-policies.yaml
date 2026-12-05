@@ -1,0 +1,75 @@
+{{- if .Values.kyverno.enabled }}
+#only images signed by the BAW CI workflow on main may run, tag is pinned to the verified digest
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: baw-verify-image-signatures
+spec:
+  validationActions: [{{ .Values.kyverno.action }}]
+  #while auditing a verification outage must not block pods, once enforcing it must
+  failurePolicy: {{ if eq .Values.kyverno.action "Deny" }}Fail{{ else }}Ignore{{ end }}
+  webhookConfiguration:
+    timeoutSeconds: 15
+  autogen:
+    podControllers:
+      controllers: [] #pods only, deployments managed by argo cd stay untouched
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Values.namespace }}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "ghcr.io/arroyo75/*"
+  validationConfigurations:
+    required: true
+    mutateDigest: true #tag replaced by the digest that was verified
+    verifyDigest: true
+  attestors:
+    - name: ci
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: {{ .Values.kyverno.signerIdentity }}
+        ctlog:
+          url: https://rekor.sigstore.dev
+  validations:
+    - expression: "images.containers.map(image, verifyImageSignatures(image, [attestors.ci])).all(e, e > 0)"
+      message: "image must be signed by the BAW CI workflow on main"
+---
+#trusted sources only and no mutable :latest tag
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: baw-trusted-images
+spec:
+  validationActions: [{{ .Values.kyverno.action }}]
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ .Values.namespace }}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          c.image.startsWith('ghcr.io/arroyo75/') ||
+          c.image.startsWith('postgres:') ||
+          c.image.startsWith('redis:'))
+      message: "images must come from ghcr.io/arroyo75 or the official postgres and redis images"
+    #a tag other than latest or a digest is required, an image without tag means latest
+    - expression: >-
+        object.spec.containers.all(c,
+          c.image.matches(':[^/:]+$') ? !c.image.endsWith(':latest') : c.image.contains('@sha256:'))
+      message: "the latest tag is not allowed, use a version tag or a digest"
+{{- end }}
