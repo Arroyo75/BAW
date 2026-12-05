@@ -8,8 +8,8 @@ RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
-#non-root user and group with no shell
-RUN apk add --no-cache curl &&     addgroup --system appgroup &&     adduser --system --ingroup appgroup --no-create-home appuser
+#security fixes newer than the base tag, non-root user and group with no shell
+RUN apk upgrade --no-cache && apk add --no-cache curl &&     addgroup --system appgroup &&     adduser --system --ingroup appgroup --no-create-home appuser
 USER appuser
 EXPOSE 8083
 ENTRYPOINT ["java", "-jar", "app.jar"]

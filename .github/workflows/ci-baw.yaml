@@ -206,6 +206,7 @@ jobs:
           load: true
           tags: baw/${{ matrix.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
+          no-cache-filters: runtime #apk upgrade always runs, cached layers would keep old packages
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -214,6 +215,7 @@ jobs:
           format: 'sarif'
           output: 'trivy-results-${{ matrix.service }}.sarif'
           severity: 'CRITICAL,HIGH'
+          limit-severities-for-sarif: true #sarif ignores severity without it
 
       - name: Upload Trivy results to GitHub Security Tab
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -420,6 +422,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }} #reuse layers, dependencies downloaded only when they change
+          no-cache-filters: runtime #apk upgrade always runs, cached layers would keep old packages
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
           provenance: mode=max #build provenance attestation stored next to the image
           sbom: true #image sbom attestation
