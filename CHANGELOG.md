@@ -1,3 +1,15 @@
+# [1.6.0](https://github.com/Arroyo75/BAW/compare/v1.5.3...v1.6.0) (2026-12-05)
+
+### Features
+
+* argo cd github sso via dex, local admin disabled ([57bb135](https://github.com/Arroyo75/BAW/commit/57bb135739310124b36d67723434a0e2b10da2b0))
+* enforce pod security restricted on the baw namespace ([3677c84](https://github.com/Arroyo75/BAW/commit/3677c842f77ea4edf0c82647d8a9cb7c50f09785))
+* keyless image signing and kyverno admission policies ([4d74b0e](https://github.com/Arroyo75/BAW/commit/4d74b0ec1ebbebf2fadd495f835350a5f1e29a40))
+* namespace rbac for viewers, developers and admins ([09a91ff](https://github.com/Arroyo75/BAW/commit/09a91ff751e6c729919cc0f70ee0e4ac105eb4a7))
+* pod hardening and pod security admission ([3e7fe52](https://github.com/Arroyo75/BAW/commit/3e7fe520049582394d6dfb09513c49dd4f20a3fd))
+* public images without pull secret, gitleaks pre-commit hook ([4128c26](https://github.com/Arroyo75/BAW/commit/4128c266066e8b093f8af4f4a03d6c9282f7edbb))
+* vault in standalone mode with kubernetes auth for eso ([242e066](https://github.com/Arroyo75/BAW/commit/242e0669f8af916eaba5bc3c2b7c70c6816ad0ee))
+
 ## [1.5.3](https://github.com/Arroyo75/BAW/compare/v1.5.2...v1.5.3) (2026-12-02)
 
 ### Bug Fixes
