@@ -19,3 +19,6 @@ Thumbs.db
 #client certificates and kubeconfigs from backend/cluster/rbac-user.sh
 kubeconfigs/
 *.kubeconfig
+
+#jar handed from the ci build job to the image build
+prebuilt/
