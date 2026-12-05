@@ -1,3 +1,14 @@
+# [1.7.0](https://github.com/Arroyo75/BAW/compare/v1.6.0...v1.7.0) (2026-12-05)
+
+### Bug Fixes
+
+* apply alpine security updates in runtime images, limit trivy sarif to high and critical ([35800af](https://github.com/Arroyo75/BAW/commit/35800af5e4f3f51d5e0f62689d6927ec02ee3ba3))
+
+### Features
+
+* cis hardened control plane, audit log, etcd encryption, trivy operator and falco ([b0ff771](https://github.com/Arroyo75/BAW/commit/b0ff7712d0687239cc06bf2f5e91c130c7a991c1))
+* enforce kyverno image policies (deny unsigned and untrusted images) ([7f9a928](https://github.com/Arroyo75/BAW/commit/7f9a9287316ed6b82322e6dbc64169389092fe16))
+
 # [1.6.0](https://github.com/Arroyo75/BAW/compare/v1.5.3...v1.6.0) (2026-12-05)
 
 ### Features
