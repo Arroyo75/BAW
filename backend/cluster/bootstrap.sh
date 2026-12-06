@@ -146,5 +146,9 @@ fi
 helm upgrade --install falco falcosecurity/falco --version "$FALCO_VERSION" \
   --namespace falco --create-namespace -f cluster/falco-values.yaml --wait --timeout 10m
 
+step "network policies for infrastructure namespaces"
+#default deny with explicit exceptions, applied last so installs are not affected
+kubectl apply -f cluster/netpol/
+
 echo
 echo "Done. Next: cluster/vault-init.sh (once), scripts/vault-seed.sh (once), then watch: kubectl get pods -n baw -w"

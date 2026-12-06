@@ -1,0 +1,81 @@
+#deny all ingress and egress in namespace, everything below is an explicit allow
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: kyverno
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+#dns only to kube-dns, through cilium dns proxy (needed for toFQDNs)
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: kyverno
+spec:
+  endpointSelector: {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-apiserver
+  namespace: kyverno
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+---
+#admission and cleanup webhooks, called by the apiserver
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: apiserver-to-webhooks
+  namespace: kyverno
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [admission-controller, cleanup-controller]
+  ingress:
+    - fromEntities: [kube-apiserver, remote-node] #apiserver traffic from another node arrives with the tunnel ip (remote-node)
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+---
+#signature checks: image signatures from ghcr, transparency log and trust root from sigstore
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-image-verification
+  namespace: kyverno
+spec:
+  endpointSelector: {}
+  egress:
+    - toFQDNs:
+        - matchName: ghcr.io
+        - matchName: pkg-containers.githubusercontent.com
+        - matchPattern: "*.sigstore.dev"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

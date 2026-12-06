@@ -83,7 +83,7 @@ jobs:
           ./kubeconform -strict -summary -output text \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-            rendered.yaml backend/cluster/argocd backend/k8s/argocd/baw-application.yaml
+            rendered.yaml backend/cluster/argocd backend/cluster/netpol backend/k8s/argocd/baw-application.yaml
 
   trivy-config:
     name: Misconfiguration scan
