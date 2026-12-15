@@ -125,7 +125,7 @@ spec:
       ports:
         - port: 6379
 ---
-#falcoctl sidecar follows rule updates published on ghcr
+#falcoctl pulls rules and plugins from ghcr and verifies their signatures with sigstore
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -140,6 +140,7 @@ spec:
         - matchName: ghcr.io
         - matchName: pkg-containers.githubusercontent.com
         - matchName: falcosecurity.github.io
+        - matchPattern: "*.sigstore.dev"
       toPorts:
         - ports:
             - port: "443"
