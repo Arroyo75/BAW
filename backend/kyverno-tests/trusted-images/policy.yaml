@@ -1,0 +1,27 @@
+#plain copy of baw-trusted-images from the chart, namespaceSelector left out for local tests
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: baw-trusted-images
+spec:
+  validationActions: [Audit]
+  autogen:
+    podControllers:
+      controllers: []
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          c.image.startsWith('ghcr.io/arroyo75/') ||
+          c.image.startsWith('postgres:') ||
+          c.image.startsWith('redis:'))
+      message: "images must come from ghcr.io/arroyo75 or the official postgres and redis images"
+    - expression: >-
+        object.spec.containers.all(c,
+          c.image.matches(':[^/:]+$') ? !c.image.endsWith(':latest') : c.image.contains('@sha256:'))
+      message: "the latest tag is not allowed, use a version tag or a digest"

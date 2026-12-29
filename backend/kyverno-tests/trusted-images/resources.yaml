@@ -1,0 +1,49 @@
+#trusted image with a version tag, must pass
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good
+  namespace: baw
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/arroyo75/baw-frontend:v1.0.0
+---
+#untrusted image with latest tag, must fail
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad
+  namespace: baw
+spec:
+  containers:
+    - name: app
+      image: nginx:latest
+---
+#trusted main container, untrusted init container, must fail
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sneaky-init
+  namespace: baw
+spec:
+  initContainers:
+    - name: setup
+      image: busybox:1.36
+  containers:
+    - name: app
+      image: ghcr.io/arroyo75/baw-frontend:v1.0.0
+---
+#trusted main container, untrusted debug container, must fail
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sneaky-debug
+  namespace: baw
+spec:
+  ephemeralContainers:
+    - name: debugger
+      image: busybox:latest
+  containers:
+    - name: app
+      image: ghcr.io/arroyo75/baw-frontend:v1.0.0
