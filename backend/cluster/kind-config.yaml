@@ -6,7 +6,7 @@ name: baw
 networking:
   disableDefaultCNI: true #cilium installed by bootstrap
   kubeProxyMode: none #replaced by cilium
-kubeadmConfigPatches:
+kubeadmConfigPatches: #kubeadm config
   - |
     kind: ClusterConfiguration
     apiServer:
@@ -53,7 +53,7 @@ kubeadmConfigPatches:
       - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
 nodes:
   - role: control-plane
-    extraMounts:
+    extraMounts: #first layer of mounting
       - hostPath: "__NODE_DIR__" #audit policy and encryption config
         containerPath: /etc/kubernetes/baw
         readOnly: true

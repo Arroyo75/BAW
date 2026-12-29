@@ -21,7 +21,7 @@ gatewayAPI:
         gateway: "true"
 
 hubble:
-  relay:
+  relay: #gathers data from all nodes in one place
     enabled: true
   ui:
     enabled: true

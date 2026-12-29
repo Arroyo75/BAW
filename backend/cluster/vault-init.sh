@@ -17,11 +17,11 @@ kubectl wait --for=jsonpath='{.status.phase}'=Running "pod/$POD" -n "$NS" --time
 #vault status exits 2 when sealed, so its exit code is ignored here
 STATUS=$(vexec vault status -format=json || true)
 
-if echo "$STATUS" | grep -q '"initialized": true'; then
+if echo "$STATUS" | grep -q '"initialized": true'; then #if vault is initialized give unseal key and token
   echo "Vault already initialized"
   read -r -s -p "Unseal key: " UNSEAL_KEY; echo
   read -r -s -p "Root token: " ROOT_TOKEN; echo
-else
+else #if not vault creates key and token
   echo "Initializing vault (1 key share, local setup)..."
   INIT=$(vexec vault operator init -key-shares=1 -key-threshold=1 -format=json)
   UNSEAL_KEY=$(echo "$INIT" | tr -d '\n ' | sed -E 's/.*"unseal_keys_b64":\["([^"]+)".*/\1/')
@@ -59,6 +59,7 @@ path "secret/metadata/baw/*" {
   capabilities = ["read", "list"]
 }
 EOF
+
 
 echo "Kubernetes auth for ESO..."
 vexec vault auth list -format=json | grep -q '"kubernetes/"' || vexec vault auth enable kubernetes

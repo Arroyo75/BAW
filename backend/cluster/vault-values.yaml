@@ -1,7 +1,7 @@
 #vault in standalone (production) mode with persistent storage
 server:
   standalone:
-    enabled: true
+    enabled: true #data is on disk PVC, manual unseal, one instance real data
     config: |
       ui = false
       disable_mlock = true #containers have no IPC_LOCK capability
